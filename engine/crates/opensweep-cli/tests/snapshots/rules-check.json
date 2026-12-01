@@ -1,8 +1,8 @@
 [
   {
-    "artifacts": 37,
+    "artifacts": 39,
     "command": "rules-check",
-    "rule_files": 13,
+    "rule_files": 14,
     "schema_version": 1
   }
 ]

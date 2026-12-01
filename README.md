@@ -185,6 +185,7 @@ project runs again, so they are never ticked for you.
 | Node.js | `.next` `.nuxt` `.svelte-kit` `.turbo` `.parcel-cache` `.angular/cache` `dist` `build` | `node_modules` |
 | Python | `__pycache__` `.pytest_cache` `.mypy_cache` `.ruff_cache` `.tox` `.nox` | `.venv` `venv` |
 | Go | | `vendor` |
+| Haskell (Cabal and Stack) | `dist-newstyle` `.stack-work` | |
 | Rust | `target` | |
 | Java and Kotlin | `target` `build` | `.gradle` |
 | Flutter and Dart | `build` `.dart_tool` | `ios/Pods` |
