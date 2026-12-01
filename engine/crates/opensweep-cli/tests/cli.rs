@@ -143,6 +143,25 @@ fn a_project_given_relative_to_the_working_folder_is_checked() {
 }
 
 #[test]
+fn a_project_that_is_not_a_folder_is_an_error() {
+    let e = env();
+    let missing = e.project.with_file_name("sit");
+    let file = e.project.join("package.json");
+    for path in [&missing, &file] {
+        let p = path.to_str().unwrap();
+        for args in [
+            vec!["plan", "--rules", RULES, p],
+            vec!["clean", "--rules", RULES, p],
+        ] {
+            let out = e.run(&args);
+            assert!(!out.status.success(), "{args:?}");
+            let err = String::from_utf8_lossy(&out.stderr);
+            assert!(err.contains("is not a folder"), "{args:?}: {err}");
+        }
+    }
+}
+
+#[test]
 fn a_folder_two_rules_claim_is_offered_once() {
     let e = env();
     let p = &e.project;
