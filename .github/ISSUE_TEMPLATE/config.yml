@@ -1,0 +1,4 @@
+contact_links:
+  - name: OpenSweep moved or deleted something it should not have
+    url: https://github.com/Finjineersdev/OpenSweep/security/advisories/new
+    about: Report it privately (see SECURITY.md). Restore the run first with `opensweep restore <run>` or History in the app.
