@@ -1,0 +1,25 @@
+schema = 2
+id = "haskell"
+name = "Haskell (Cabal and Stack)"
+
+# Cabal builds into dist-newstyle, and `cabal clean` "cleans up the
+# temporary files and build artifacts stored in the dist-newstyle folder"
+# (https://cabal.readthedocs.io/en/stable/cabal-commands.html). Stack's
+# work-dir has "Default: .stack-work" and `stack clean --full` deletes it
+# (https://docs.haskellstack.org/en/stable/configure/yaml/non-project/).
+# Installed dependencies live in ~/.cabal and ~/.stack, not in the project.
+[detect]
+any_files = ["cabal.project", "stack.yaml"]
+any_glob = ["*.cabal"]
+
+[[artifact]]
+path = "dist-newstyle"
+class = "safe"
+reason = "Cabal build output. Recreated by the next cabal build."
+restore = "cabal build"
+
+[[artifact]]
+path = ".stack-work"
+class = "safe"
+reason = "Stack build output. Recreated by the next stack build."
+restore = "stack build"

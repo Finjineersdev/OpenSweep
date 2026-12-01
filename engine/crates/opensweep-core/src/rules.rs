@@ -580,6 +580,7 @@ const BUNDLED: &[(&str, &str)] = &[
     ("elixir.toml", include_str!("../../../rules/elixir.toml")),
     ("flutter.toml", include_str!("../../../rules/flutter.toml")),
     ("go.toml", include_str!("../../../rules/go.toml")),
+    ("haskell.toml", include_str!("../../../rules/haskell.toml")),
     ("java.toml", include_str!("../../../rules/java.toml")),
     ("node.toml", include_str!("../../../rules/node.toml")),
     ("php.toml", include_str!("../../../rules/php.toml")),
