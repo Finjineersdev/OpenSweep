@@ -229,15 +229,20 @@ From a clone, `cd engine && cargo build`.
 ```bash
 opensweep scan                                   # every project in your home folder, read-only
 opensweep scan --whole-disk                      # every folder on the Mac's own disk
+opensweep scan --other-drives                    # also external drives (never network drives)
 opensweep plan  ~/code/my-site                   # one project: what would be allowed
 opensweep clean ~/code/my-site                   # dry run: lists what would move
 opensweep clean --execute ~/code/my-site         # move Safe folders into quarantine
 opensweep clean --execute --include-caution ~/code/my-site   # node_modules, .venv too
 opensweep pin ~/code/client-app                  # never clean this folder
+opensweep pin --days 14 ~/code/side-project      # leave it alone for two weeks
+opensweep unpin ~/code/client-app                # judge it as usual again
+opensweep config --idle-days 30 --exclude ~/vm   # when a project counts as in use; folders scan skips
 opensweep history                                # runs, newest first
 opensweep restore <run-id>                       # put everything back
 opensweep purge <run-id> --execute               # delete from quarantine, free the space
 opensweep caches                                 # global tool caches, measured
+opensweep clean-cache <id> --execute             # clear one with the tool's own command (not undoable)
 ```
 
 Cleaning moves folders into `~/Library/Application Support/OpenSweep/Quarantine`
