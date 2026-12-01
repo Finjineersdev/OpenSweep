@@ -1,0 +1,28 @@
+schema = 2
+id = "zig"
+name = "Zig"
+
+# https://ziglang.org/learn/build-system/: "There are two generated
+# directories in this output: `.zig-cache` and `zig-out`", where zig-out is
+# the "installation prefix" (`zig build --help`: "default: zig-out"). Zig
+# before 0.13 named the cache `zig-cache`, without the dot.
+[detect]
+any_files = ["build.zig"]
+
+[[artifact]]
+path = ".zig-cache"
+class = "safe"
+reason = "Zig build cache. Recreated by the next zig build."
+restore = "zig build"
+
+[[artifact]]
+path = "zig-cache"
+class = "safe"
+reason = "Zig build cache (Zig 0.12 and older). Recreated by the next zig build."
+restore = "zig build"
+
+[[artifact]]
+path = "zig-out"
+class = "safe"
+reason = "Zig install output. Recreated by the next zig build."
+restore = "zig build"

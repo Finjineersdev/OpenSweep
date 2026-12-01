@@ -587,6 +587,7 @@ const BUNDLED: &[(&str, &str)] = &[
     ("rust.toml", include_str!("../../../rules/rust.toml")),
     ("swiftpm.toml", include_str!("../../../rules/swiftpm.toml")),
     ("xcode.toml", include_str!("../../../rules/xcode.toml")),
+    ("zig.toml", include_str!("../../../rules/zig.toml")),
 ];
 
 /// The catalogue plus the user's own rule files in `dir` (P8), linted the

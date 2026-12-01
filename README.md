@@ -194,6 +194,7 @@ project runs again, so they are never ticked for you.
 | .NET | `bin` `obj` | |
 | Elixir (Mix) | `_build` | `deps` |
 | PHP (Composer) | | `vendor` |
+| Zig | `.zig-cache` `zig-cache` `zig-out` | |
 
 Add your own rules in `~/Library/Application Support/OpenSweep/rules`, or keep a
 `.opensweep.toml` in a repository to pin it or exclude folders
