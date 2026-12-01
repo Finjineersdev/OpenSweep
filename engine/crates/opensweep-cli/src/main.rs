@@ -256,7 +256,7 @@ fn main() -> ExitCode {
             other_drives,
             &store,
         ),
-        Cmd::Plan { rules, project } => plan(rules.as_deref(), &absolute(&project)),
+        Cmd::Plan { rules, project } => absolute(&project).and_then(|p| plan(rules.as_deref(), &p)),
         Cmd::Clean {
             rules,
             include_caution,
@@ -265,17 +265,23 @@ fn main() -> ExitCode {
             execute,
             store,
             projects,
-        } => clean(
-            rules.as_deref(),
-            &projects.iter().map(|p| absolute(p)).collect::<Vec<_>>(),
-            Flags {
-                caution: include_caution,
-                active: include_active,
-                execute,
-            },
-            &only,
-            &store,
-        ),
+        } => projects
+            .iter()
+            .map(|p| absolute(p))
+            .collect::<Result<Vec<_>, _>>()
+            .and_then(|projects| {
+                clean(
+                    rules.as_deref(),
+                    &projects,
+                    Flags {
+                        caution: include_caution,
+                        active: include_active,
+                        execute,
+                    },
+                    &only,
+                    &store,
+                )
+            }),
         Cmd::Pin {
             folder,
             days,
@@ -313,13 +319,17 @@ fn main() -> ExitCode {
 }
 
 /// A project path typed relative to the working folder (`plan .`), made
-/// absolute: the guard refuses every relative candidate. Absolute paths and
-/// folders that do not exist are left as given.
-fn absolute(project: &Path) -> PathBuf {
-    if project.is_absolute() {
-        return project.to_path_buf();
+/// absolute: the guard refuses every relative candidate. Absolute paths are
+/// left as given. A path that is not a folder is an error, so a typo is not
+/// reported as an idle project with nothing to clean.
+fn absolute(project: &Path) -> Result<PathBuf, String> {
+    if !project.is_dir() {
+        return Err(format!("{} is not a folder", project.display()));
     }
-    std::fs::canonicalize(project).unwrap_or_else(|_| project.to_path_buf())
+    if project.is_absolute() {
+        return Ok(project.to_path_buf());
+    }
+    std::fs::canonicalize(project).map_err(|e| format!("{}: {e}", project.display()))
 }
 
 fn load_rules(dir: Option<&Path>) -> Result<Vec<RuleFile>, String> {
