@@ -753,6 +753,7 @@ pub fn civil_from_days(days: u64) -> (u64, u32, u32) {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 
@@ -819,5 +820,27 @@ mod tests {
         for bad in ["7", "../0001", "0001/x", "abcd"] {
             assert!(!valid_stored(bad), "{bad:?}");
         }
+    }
+
+    #[test]
+    fn the_old_lower_case_folder_is_adopted() {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::create_dir(tmp.path().join("agentclean")).unwrap();
+        adopt_legacy(&tmp.path().join("opensweep"));
+        assert!(tmp.path().join("opensweep").is_dir());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_run_folder_is_unknown() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = Store::open(&tmp.path().join("store")).unwrap();
+        let real = tmp.path().join("elsewhere");
+        std::fs::create_dir(&real).unwrap();
+        std::fs::write(real.join(MANIFEST), "{}").unwrap();
+        let (id, run) = store.new_run_dir().unwrap();
+        std::fs::remove_dir(&run).unwrap();
+        std::os::unix::fs::symlink(&real, &run).unwrap();
+        assert!(store.run_dir(&id).is_err());
     }
 }

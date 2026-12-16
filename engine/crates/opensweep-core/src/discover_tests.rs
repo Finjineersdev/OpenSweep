@@ -409,3 +409,12 @@ fn installed_software_is_not_walked() {
         .collect();
     assert_eq!(skipped, ["home/Library/Caches"]);
 }
+
+#[cfg(not(target_os = "macos"))]
+#[test]
+fn without_a_data_volume_the_whole_disk_is_the_root() {
+    assert_eq!(
+        crate::discover::whole_disk_roots(),
+        vec![PathBuf::from("/")]
+    );
+}

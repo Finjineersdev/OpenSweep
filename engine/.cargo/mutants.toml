@@ -1,0 +1,8 @@
+# Mutants no test can catch. Each needs a reason.
+exclude_re = [
+    # The open flags share no bits, so `^` builds the same value as `|`.
+    'replace \| with \^ in open_dir',
+    # Only differs if a drive's quarantine lands on another device between the
+    # mount lookup and the move; a test cannot arrange that.
+    'replace match guard volumes::device\(store\) == Some\(approved\.device\(\)\) with true in Store::clean',
+]
