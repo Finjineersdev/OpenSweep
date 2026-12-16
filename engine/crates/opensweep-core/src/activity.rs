@@ -378,6 +378,9 @@ fn list_processes() -> Option<Vec<Process>> {
 }
 
 #[cfg(not(target_os = "linux"))]
+// Not compiled on the Linux runner that does mutation testing. (`miri` is a
+// never-set condition that cargo-mutants can parse.)
+#[cfg_attr(miri, mutants::skip)]
 fn list_processes() -> Option<Vec<Process>> {
     // A fixed path and fixed arguments: no shell, no PATH lookup. -b avoids
     // kernel calls that block on a stale network mount, which would hang the
@@ -600,6 +603,7 @@ fn newest_edit(root: &Path, rules: &[RuleFile]) -> (Option<SystemTime>, bool) {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 
@@ -669,5 +673,54 @@ mod tests {
             Some("/h/.config/opensweep/config.toml".into())
         );
         assert_eq!(config_path_for(false, None, None), None);
+    }
+
+    #[test]
+    fn a_pin_has_ended_at_its_exact_time() {
+        let root = PathBuf::from("/no/such/project");
+        let cfg = Config {
+            pinned: vec![root.clone()],
+            pinned_until: [(root.clone(), 100)].into_iter().collect(),
+            ..Config::default()
+        };
+        let at = |s| SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(s);
+        assert!(cfg.pinned(&root, at(99)));
+        assert!(!cfg.pinned(&root, at(100)));
+    }
+
+    #[test]
+    fn repository_files_are_small_plain_files() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join(".opensweep.toml");
+        let sized = |n: usize| format!("pin = true\n#{}", "x".repeat(n - 12));
+        std::fs::write(&path, sized(64 * 1024)).unwrap();
+        assert!(repo_file(tmp.path()).unwrap().is_some());
+        std::fs::write(&path, sized(64 * 1024 + 1)).unwrap();
+        assert!(repo_file(tmp.path()).is_err());
+        std::fs::write(&path, "exclude = [\"\"]").unwrap();
+        assert!(repo_file(tmp.path()).is_err());
+        // Any error other than "not there" is not the same as no file.
+        assert!(repo_file(&path).is_err());
+    }
+
+    #[test]
+    fn a_huge_git_config_is_not_read() {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::create_dir(tmp.path().join(".git")).unwrap();
+        let head = "[remote \"origin\"]\nurl = https://host/o/r\n#";
+        let sized = |n: usize| format!("{head}{}", "x".repeat(n - head.len()));
+        std::fs::write(tmp.path().join(".git/config"), sized(256 * 1024)).unwrap();
+        assert_eq!(git_remote(tmp.path()).as_deref(), Some("host/o/r"));
+        std::fs::write(tmp.path().join(".git/config"), sized(256 * 1024 + 1)).unwrap();
+        assert_eq!(git_remote(tmp.path()), None);
+    }
+
+    #[test]
+    fn remotes_without_a_user_or_a_host() {
+        assert_eq!(
+            normalise_remote("host.com:owner/repo").as_deref(),
+            Some("host.com/owner/repo")
+        );
+        assert_eq!(normalise_remote("/abs/path"), None);
     }
 }

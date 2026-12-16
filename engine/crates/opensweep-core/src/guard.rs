@@ -176,6 +176,9 @@ impl Approved {
     }
 
     #[cfg(not(unix))]
+    // Not compiled on the Linux runner that does mutation testing. (`miri` is a
+    // never-set condition that cargo-mutants can parse.)
+    #[cfg_attr(miri, mutants::skip)]
     pub(crate) fn move_into(&self, dest_dir: &Path, name: &OsStr) -> Result<(), MoveFailed> {
         let dest = dest_dir.join(name);
         if fs::symlink_metadata(&dest).is_ok() {
@@ -207,6 +210,9 @@ pub(crate) fn rename_into(
 }
 
 #[cfg(not(unix))]
+// Not compiled on the Linux runner that does mutation testing. (`miri` is a
+// never-set condition that cargo-mutants can parse.)
+#[cfg_attr(miri, mutants::skip)]
 pub(crate) fn rename_into(
     from_dir: &Path,
     from: &OsStr,
@@ -230,6 +236,9 @@ fn open_dir(p: &Path) -> std::io::Result<rustix::fd::OwnedFd> {
 
 /// The path the kernel holds for an open folder.
 #[cfg(any(target_os = "macos", target_os = "ios"))]
+// Not compiled on the Linux runner that does mutation testing. (`miri` is a
+// never-set condition that cargo-mutants can parse.)
+#[cfg_attr(miri, mutants::skip)]
 fn real_path(fd: &rustix::fd::OwnedFd) -> std::io::Result<Option<PathBuf>> {
     use std::os::unix::ffi::OsStrExt;
     let c = rustix::fs::getpath(fd)?;
@@ -586,6 +595,7 @@ fn check_untracked(root: &Path, rel: &Path) -> Result<(), Refusal> {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::too_shallow;
     use std::path::Path;
@@ -596,6 +606,22 @@ mod tests {
         assert!(too_shallow(Path::new("/Users")));
         assert!(!too_shallow(Path::new("/Users/dev")));
         assert!(!too_shallow(Path::new("/Users/dev/proj")));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn open_dir_takes_only_a_real_folder() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("dir");
+        std::fs::create_dir(&dir).unwrap();
+        std::os::unix::fs::symlink(&dir, tmp.path().join("link")).unwrap();
+        std::fs::write(tmp.path().join("file"), "x").unwrap();
+        let fd = super::open_dir(&dir).unwrap();
+        assert!(rustix::io::fcntl_getfd(&fd)
+            .unwrap()
+            .contains(rustix::io::FdFlags::CLOEXEC));
+        assert!(super::open_dir(&tmp.path().join("link")).is_err());
+        assert!(super::open_dir(&tmp.path().join("file")).is_err());
     }
 }
 
