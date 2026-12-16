@@ -66,6 +66,9 @@ jobs:
         run: rustup toolchain install stable --profile minimal && rustup default stable && cargo install --locked cargo-mutants@27.1.0
       # Fails if any mutant in the safety code survives (exit code 2).
       - name: Mutation testing
+        # The second-drive test fails in CI without this (as in engine.yml).
+        env:
+          OPENSWEEP_TEST_VOLUME: /dev/shm
         run: >-
           cargo mutants -p opensweep-core --test-workspace=true
           -f crates/opensweep-core/src/guard.rs
